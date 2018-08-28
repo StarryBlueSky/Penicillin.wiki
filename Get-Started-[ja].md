@@ -1,5 +1,5 @@
-# 導入
-現在のバージョンは [![Maven Central](https://img.shields.io/maven-central/v/jp.nephy/penicillin.svg)](https://search.maven.org/#search%7Cga%7C1%7Cg%3A%22jp.nephy%22) です.  
+# Get Started
+Latest version is [![Maven Central](https://img.shields.io/maven-central/v/jp.nephy/penicillin.svg)](https://search.maven.org/#search%7Cga%7C1%7Cg%3A%22jp.nephy%22).  
 
 ## Gradle (build.gradle)
 ```groovy
