@@ -8,7 +8,9 @@ repositories {
     maven("http://kotlin.bintray.com/ktor")
 }
 
-compile "jp.nephy:penicillin:{penicillin_version}"
+dependencies {
+    compile "jp.nephy:penicillin:{penicillin_version}"
+}
 ```
 
 ## Gradle (build.gradle.kts)
@@ -19,7 +21,9 @@ repositories {
     maven(url = "http://kotlin.bintray.com/ktor")
 }
 
-compile("jp.nephy:penicillin:{penicillin_version}")
+dependencies {
+    compile("jp.nephy:penicillin:{penicillin_version}")
+}
 ```
 
 ## Maven
