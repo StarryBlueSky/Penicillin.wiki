@@ -2,11 +2,23 @@ Latest version is [![Maven Central](https://img.shields.io/maven-central/v/jp.ne
 
 ## Gradle (build.gradle)
 ```groovy
+repositories {
+    mavenCentral()
+    jcenter()
+    maven("http://kotlin.bintray.com/ktor")
+}
+
 compile "jp.nephy:penicillin:{penicillin_version}"
 ```
 
 ## Gradle (build.gradle.kts)
 ```groovy
+repositories {
+    mavenCentral()
+    jcenter()
+    maven(url = "http://kotlin.bintray.com/ktor")
+}
+
 compile("jp.nephy:penicillin:{penicillin_version}")
 ```
 
