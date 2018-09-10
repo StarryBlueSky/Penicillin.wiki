@@ -4,22 +4,20 @@
 ユーザ認証
 -------------
 ```kotlin
-val client = PenicillinClient.build {
-    // ConsumerKey = XXXXX, ConsumerSecret = YYYYY
-    application("XXXXX", "YYYYY")
-    // 公式クライアントのConsumerKey, ConsumerSecretは定義済みです
-    // application(OfficialClient.TwitterForiPhone)
+val client = PenicillinClient {
+    account {
+        application("ConsumerKey", "ConsumerSecret")
+        // 公式クライアントのConsumerKey, ConsumerSecretは定義済みです
+        // application(OfficialClient.OAuth1a.TwitterForiPhone)
     
-    // AccessToken = xxxxx-xxxxx, AccessTokenSecret = yyyyy
-    token("xxxxx-xxxxx", "yyyyy")
-    // BearerToken = ZZZZZ
-    token("ZZZZZ")
-    
-    option {
-        maxRetries(5)  // APIエラー発生時のリトライを最大で5回まで行う
-        retryInterval(1, TimeUnit.SECONDS)  // APIエラー発生時のリトライに1秒間隔をあける
-        emulate(EmulationMode.TwitterForiPhone)  // Twitter for iPhone準拠のリクエストを送る
+        token("AccessToken", "AccessTokenSecret")
+        // token("BearerToken")
     }
+    
+    emulate(EmulationMode.TwitterForiPhone)  // Twitter for iPhone準拠のリクエストを送る
+
+    maxRetries(5)  // APIエラー発生時のリトライを最大で5回まで行う
+    retryInterval(1, TimeUnit.SECONDS)  // APIエラー発生時のリトライに1秒間隔をあける
 }
 ```
 
@@ -32,8 +30,8 @@ try {
 } catch (e: PenicillinException) {
     logger.error(e) { "APIリクエスト中にエラーが発生しました." }
     return
-}.result.forEach {
-    println("${it.user.name} @${it.user.screenName}\n${it.fullText}")
+}.forEach {
+    println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
     // XXX @YYY
     // TWEET TEXT
 }
@@ -43,8 +41,8 @@ try {
 ホームタイムラインを表示する. (非同期で実行)
 ```kotlin
 client.timeline.home().queue {
-    it.result.forEach {
-        println("${it.user.name} @${it.user.screenName}\n${it.fullText}")
+    it.forEach {
+        println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
         // XXX @YYY
         // TWEET TEXT
     }
@@ -106,16 +104,16 @@ client.status.createPollTweet(
 
 UserStreamに接続し, ツイートを表示する.
 ```kotlin
-val api = client.stream.userStream().complete()
+val api = client.stream.user().complete()
 val listener = api.listen(object: UserStreamListener {
-    override fun onConnect() {
+    override suspend fun onConnect() {
         println("UserStreamに接続しました.")
     }
-    override fun onDisconnect() {
+    override suspend fun onDisconnect() {
         println("UserStreamから切断されました.")
     }
 
-    override fun onStatus(status: Status) {
+    override suspend fun onStatus(status: Status) {
         println(status.fullText)
     }
 }).start(wait = false, autoReconnect = true)
