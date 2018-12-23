@@ -16,7 +16,7 @@ val client = PenicillinClient {
     
     emulate(EmulationMode.TwitterForiPhone)  // Twitter for iPhone準拠のリクエストを送る
 
-    maxRetries(5)  // APIエラー発生時のリトライを最大で5回まで行う
+    maxRetries = 5  // APIエラー発生時のリトライを最大で5回まで行う
     retryInterval(1, TimeUnit.SECONDS)  // APIエラー発生時のリトライに1秒間隔をあける
 }
 ```
