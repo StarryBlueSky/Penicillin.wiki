@@ -25,6 +25,8 @@ repositories {
 }
 
 dependencies {
+    compile "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+
     compile "jp.nephy:penicillin:$penicillin_version"
 }
 ```
