@@ -1,36 +1,30 @@
 Latest version is [![Maven Central](https://img.shields.io/maven-central/v/jp.nephy/penicillin.svg)](https://search.maven.org/#search%7Cga%7C1%7Cg%3A%22jp.nephy%22).  
 
-## Gradle (build.gradle)
+## Gradle
 ```groovy
+buildscript {
+    ext.kotlin_version = "1.3.11"
+    ext.penicillin_version = "Put Penicillin Version here"
+
+    repositories {
+        mavenCentral()
+        jcenter()
+    }
+
+    dependencies {
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
+    }
+}
+
 repositories {
     mavenCentral()
     jcenter()
-    maven("http://kotlin.bintray.com/ktor")
+    maven { url "https://kotlin.bintray.com/ktor" }
+    maven { url "https://kotlin.bintray.com/kotlinx" }
 }
 
 dependencies {
-    compile "jp.nephy:penicillin:{penicillin_version}"
+    compile "jp.nephy:penicillin:$penicillin_version"
 }
-```
-
-## Gradle (build.gradle.kts)
-```groovy
-repositories {
-    mavenCentral()
-    jcenter()
-    maven(url = "http://kotlin.bintray.com/ktor")
-}
-
-dependencies {
-    compile("jp.nephy:penicillin:{penicillin_version}")
-}
-```
-
-## Maven
-```xml
-<dependency>
-    <groupId>jp.nephy</groupId>
-    <artifactId>penicillin</artifactId>
-    <version>{penicillin-version}</version>
-</dependency>
 ```
