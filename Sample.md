@@ -121,7 +121,7 @@ val listener = stream.listen(object: UserStreamListener {
     }
 }).startBlocking(true)
 
-// startAwait() で非同期でストリームを処理します。
+// startAwait() で中断関数としてストリームを処理します。
 
 delay(10000)
 listener.close() // UserStream から切断する
