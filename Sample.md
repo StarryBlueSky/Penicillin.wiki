@@ -26,11 +26,13 @@ API 実行
 [@Twitter](https://twitter.com/Twitter) のお気に入りを　10件取得する。(同期実行; 現在のスレッドで実行)
 ```kotlin
 runCatching {
-    client.favorite.list(screenName = "Twitter", count = 10).complete()
+    client.favorites.list("Twitter", count = 10).complete()
 }.onFailure { e ->
     logger.error(e) { "API　リクエスト中にエラーが発生しました。" }
-}.onSuccess {
-    println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
+}.onSuccess { response ->
+    response.forEach {
+        println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
+    }
 
     // XXX @YYY
     // TWEET TEXT
@@ -53,7 +55,7 @@ client.timeline.home().queue { timeline ->
 
 フォロワー一覧を全件取得する。(同期実行; カーソル操作)
 ```kotlin
-client.follower.list().complete().untilLast().allUsers.forEach {
+client.followers.list().complete().untilLast().allUsers.forEach {
     println("${it.name} @${it.screenName}")
 
     // XXX @YYY
@@ -63,7 +65,7 @@ client.follower.list().complete().untilLast().allUsers.forEach {
 
 画像付きツイートを投稿する。(中断関数として実行)
 ```kotlin
-client.status.updateWithMediaFile(
+client.statuses.updateWithMediaFile(
     status = "this is a media tweet.",
     media = listOf(
         MediaFileComponent(
@@ -78,7 +80,7 @@ client.status.updateWithMediaFile(
 
 動画ツイートを投稿する。(同期実行)
 ```kotlin
-client.status.updateWithMediaFile(
+client.statuses.updateWithMediaFile(
     status = "this is a video tweet.",
     media = listOf(
         MediaFileComponent(
@@ -87,14 +89,14 @@ client.status.updateWithMediaFile(
             category = MediaCategory.TweetVideo
         )
     ),
-    wait = 5  // Twitterの仕様で数秒待たないと動画が利用可能になりません。
+    waitSec = 5  // Twitterの仕様で数秒待たないと動画が利用可能になりません。
 ).complete()
 ```
 
 
 投票ツイートを投稿する。(PenicillinClient でエミュレーションが必要です！)
 ```kotlin
-client.status.createPollTweet(
+client.statuses.createPollTweet(
     status = "Which SNSs do you like?",
     choices = listOf("Twitter", "Facebook", "Mastodon", "Weibo"),
     minutes = 60 * 24 * 5 // 5 days
@@ -102,7 +104,7 @@ client.status.createPollTweet(
 ```
 
 
-UserStream (Tweetstorm) に接続し, ツイートを表示する。
+UserStream (Tweetstorm) に接続し, ツイートを表示する。(同期実行)
 ```kotlin
 val stream = client.stream.user().await()
 val listener = stream.listen(object: UserStreamListener {
@@ -117,9 +119,9 @@ val listener = stream.listen(object: UserStreamListener {
     override suspend fun onStatus(status: Status) {
         println(status.fullText())
     }
-}).start(wait = false, autoReconnect = true)
+}).startBlocking(true)
 
-// wait = false で非同期でストリームを処理します。
+// startAwait() で非同期でストリームを処理します。
 
 delay(10000)
 listener.close() // UserStream から切断する
