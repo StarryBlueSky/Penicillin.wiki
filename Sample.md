@@ -1,75 +1,82 @@
-使用例
+Usage
 =====
 
-ユーザ認証
+How to create PenicillinClient
 -------------
 ```kotlin
 val client = PenicillinClient {
+    // Configures about your credentials.
     account {
         application("ConsumerKey", "ConsumerSecret")
-        // 公式クライアントの ConsumerKey, ConsumerSecret は定義済みです
+        // Official clients are pre-defined.
         // application(OfficialClient.OAuth1a.TwitterForiPhone)
     
+        // For OAuth 1.0a
         token("AccessToken", "AccessTokenSecret")
+        // For OAuth 2.0
         // token("BearerToken")
     }
     
-    emulationMode = EmulationMode.TwitterForiPhone  // Twitter for iPhone 準拠のリクエストを送る
+    // Configures about API connection.
+    api {
+        // Pretends "Twitter for iPhone". All the requests are based on "Twitter for iPhone".
+        // It is required when you'd like to access some Private APIs (such as Polling Tweets).
+        emulationMode = EmulationMode.TwitterForiPhone
 
-    maxRetries = 5  // API エラー発生時のリトライを最大で5回まで行う
-    retryInterval(1, TimeUnit.SECONDS)  // API エラー発生時のリトライに1秒間隔をあける
+        // When the client encounters a Twitter API error, retries up to 5 times.
+        maxRetries = 5
+
+        // When the client encounters a Twitter API error, retries every 1 sec.
+        retryInterval(1, TimeUnit.SECONDS)
+    }
 }
 ```
 
-API 実行
+API executions
 -------------
-[@Twitter](https://twitter.com/Twitter) のお気に入りを　10件取得する。(同期実行; 現在のスレッドで実行)
+- Retrieves favorites from [@Twitter](https://twitter.com/Twitter) up to 10 tweets. (Blocking; with current thread)
 ```kotlin
-runCatching {
-    client.favorites.list("Twitter", count = 10).complete()
-}.onFailure { e ->
-    logger.error(e) { "API　リクエスト中にエラーが発生しました。" }
-}.onSuccess { response ->
-    response.forEach {
-        println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
-    }
+val favorites = client.favorites.listByScreenName("Twitter", count = 10).complete()
 
-    // XXX @YYY
-    // TWEET TEXT
+favorites.forEach { tweet ->
+    println("${tweet.user.name} @${tweet.user.screenName}\n${tweet.text}")
+
+    // xxx @yyy
+    // Tweet text
 }
 ```
 
 
-ホームタイムラインを取得する。(非同期実行; コールバックスタイル)
+- Retrieves the home timeline. (Asynchronous; callback style)
 ```kotlin
-client.timeline.home().queue { timeline ->
-    timeline.forEach {
-        println("${it.user.name} @${it.user.screenName}\n${it.fullText()}")
+client.timeline.home.queue { timeline ->
+    timeline.forEach { tweet ->
+        println("${tweet.user.name} @${tweet.user.screenName}\n${tweet.text}")
 
-        // XXX @YYY
-        // TWEET TEXT
+        // xxx @yyy
+        // Tweet text
     }
 }
 ```
 
 
-フォロワー一覧を全件取得する。(同期実行; カーソル操作)
+- Retrieves all the your followers. (Blocking; cursor operation)
 ```kotlin
-client.followers.list().complete().untilLast().allUsers.forEach {
-    println("${it.name} @${it.screenName}")
+client.followers.listUsers.untilLast().allUsers.forEach { user ->
+    println("${user.name} @${user.screenName}")
 
-    // XXX @YYY
+    // xxx @yyy
 }
 ```
 
 
-画像付きツイートを投稿する。(中断関数として実行)
+- Posts a tweet with a image. (Suspend function)
 ```kotlin
-client.statuses.updateWithMediaFile(
+client.statuses.createWithMedia(
     status = "this is a media tweet.",
     media = listOf(
-        MediaFileComponent(
-            file = Paths.get("/path/to/image.png").toFile(),
+        MediaComponent(
+            Paths.get("/path/to/image.png"),
             type = MediaType.PNG,
             category = MediaCategory.TweetImage
         )
@@ -78,23 +85,22 @@ client.statuses.updateWithMediaFile(
 ```
 
 
-動画ツイートを投稿する。(同期実行)
+- Posts a tweet with a video. (Blocking)
 ```kotlin
-client.statuses.updateWithMediaFile(
+client.statuses.createWithMedia(
     status = "this is a video tweet.",
     media = listOf(
-        MediaFileComponent(
-            file = Paths.get("/path/to/file.mp4").toFile(),
+        MediaComponent(
+            Paths.get("/path/to/file.mp4"),
             type = MediaType.MP4,
             category = MediaCategory.TweetVideo
         )
-    ),
-    waitSec = 5  // Twitterの仕様で数秒待たないと動画が利用可能になりません。
+    )
 ).complete()
 ```
 
 
-投票ツイートを投稿する。(PenicillinClient でエミュレーションが必要です！)
+- Posts a polling tweet. (Requires `emulationMode = EmulationMode.TwitterForiPhone`!)
 ```kotlin
 client.statuses.createPollTweet(
     status = "Which SNSs do you like?",
@@ -104,15 +110,14 @@ client.statuses.createPollTweet(
 ```
 
 
-UserStream (Tweetstorm) に接続し, ツイートを表示する。(同期実行)
+Connects to the UserStream (Tweetstorm). (Blocking)
 ```kotlin
-val stream = client.stream.user().await()
-val listener = stream.listen(object: UserStreamListener {
+val listener = client.stream.tweetstorm("tweetstorm.example.com").listen(object: TweetstormListener {
     override suspend fun onConnect() {
-        println("UserStream に接続しました。")
+        println("Connected to the UserStream.")
     }
 
-    override suspend fun onDisconnect() {
+    override suspend fun onDisconnect(cause: Throwable) {
         println("UserStream から切断されました。")
     }
 
