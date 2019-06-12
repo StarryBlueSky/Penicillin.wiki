@@ -85,7 +85,7 @@ client.statuses.createWithMedia(
 ```
 
 
-- Posts a tweet with a video. (Blocking)
+- Posts a tweet with a video.
 ```kotlin
 client.statuses.createWithMedia(
     status = "this is a video tweet.",
@@ -110,24 +110,19 @@ client.statuses.createPollTweet(
 ```
 
 
-Connects to the UserStream (Tweetstorm). (Blocking)
+- Connects to the Tweetstorm.
 ```kotlin
-val listener = client.stream.tweetstorm("tweetstorm.example.com").listen(object: TweetstormListener {
+client.stream.tweetstorm("tweetstorm.example.com").listen(object: TweetstormListener {
     override suspend fun onConnect() {
-        println("Connected to the UserStream.")
+        println("Connected to the Tweetstorm.")
     }
 
     override suspend fun onDisconnect(cause: Throwable) {
-        println("UserStream から切断されました。")
+        println("Disconnected from the Tweetstorm")
     }
 
     override suspend fun onStatus(status: Status) {
-        println(status.fullText())
+        println(status.text)
     }
-}).startBlocking(true)
-
-// startAsync() は非同期でストリームを処理します。
-
-delay(10000)
-listener.close() // UserStream から切断する
+}).await()
 ```
