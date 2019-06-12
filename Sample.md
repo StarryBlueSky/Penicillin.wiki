@@ -126,3 +126,18 @@ client.stream.tweetstorm("tweetstorm.example.com").listen(object: TweetstormList
     }
 }).await()
 ```
+
+
+- Generates Access Token & Access Token Secret.
+```kotlin
+val rt = client.oauth.requestToken()
+
+// Prints authenticate url.
+// Open this link in browser and input pin code to console.
+println(client.oauth.authenticateUrl(rt.requestToken))
+
+val pin = readLine()!!
+
+// Prints credentials.
+println(client.oauth.accessToken(ck, cs, rt.requestToken, rt.requestTokenSecret, pin))
+```
