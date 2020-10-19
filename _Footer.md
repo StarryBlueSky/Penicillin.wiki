@@ -1,1 +1,1 @@
-Copyright &copy; 2017-2019 Nephy Project.
+Copyright &copy; 2017-2020 Starry Blue.
