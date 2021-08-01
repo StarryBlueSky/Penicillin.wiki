@@ -1,6 +1,8 @@
 Usage
 =====
 
+> **⚠ This section has not been updated in a long time. It may contain outdated APIs.**
+
 How to create PenicillinClient
 -------------
 ```kotlin
